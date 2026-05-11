@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>سوق السيارات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #161921;
+      --surface2: #1e2230;
+      --border: rgba(255,255,255,0.07);
+      --accent: #e8a020;
+      --accent2: #f0c060;
+      --text: #f0ede8;
+      --muted: #8a8ea0;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:'Cairo',sans-serif;
+      min-height:100vh;
+    }
+
+    /* ---- HERO ---- */
+    .hero{
+      background: linear-gradient(135deg, #1a1205 0%, #0d0f14 60%);
+      border-bottom:1px solid var(--border);
+      padding:40px 40px 30px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero::before{
+      content:'';
+      position:absolute;
+      top:-80px;right:-80px;
+      width:350px;height:350px;
+      background:radial-gradient(circle, rgba(232,160,32,0.12) 0%, transparent 70%);
+      pointer-events:none;
+    }
+    .hero-title{
+      font-size:36px;
+      font-weight:900;
+      letter-spacing:-0.5px;
+      background:linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+      margin-bottom:6px;
+    }
+    .hero-sub{
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    /* ---- STATS ---- */
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+      gap:16px;
+      padding:28px 40px;
+      background:var(--surface);
+      border-bottom:1px solid var(--border);
+    }
+    .stat{
+      background:var(--surface2);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:18px 20px;
+      position:relative;
+      overflow:hidden;
+      transition:.2s;
+    }
+    .stat::after{
+      content:'';
+      position:absolute;
+      top:0;left:0;right:0;
+      height:2px;
+      background:var(--accent);
+      opacity:0;
+      transition:.2s;
+    }
+    .stat:hover::after{opacity:1;}
+    .stat-label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+    .stat-val{font-size:26px;font-weight:700;color:var(--text);}
+    .stat-icon{position:absolute;left:16px;bottom:14px;font-size:28px;opacity:.07;}
+
+    /* ---- FILTERS ---- */
+    .filters-wrap{
+      padding:24px 40px;
+      background:var(--surface);
+      border-bottom:1px solid var(--border);
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+      align-items:flex-end;
+    }
+    .filter-group{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:150px;
+    }
+    .filter-group label{
+      font-size:11px;
+      font-weight:700;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.6px;
+    }
+    .filter-group input,
+    .filter-group select{
+      background:var(--surface2);
+      border:1px solid var(--border);
+      border-radius:10px;
+      color:var(--text);
+      padding:10px 14px;
+      font-family:'Cairo',sans-serif;
+      font-size:14px;
+      outline:none;
+      transition:.2s;
+    }
+    .filter-group input:focus,
+    .filter-group select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(232,160,32,.12);
+    }
+    .filter-group select option{background:#1e2230;}
+    .search-wrap{flex:1;min-width:220px;}
+    .search-wrap input{width:100%;padding-right:42px;}
+    .search-container{position:relative;}
+    .search-icon{
+      position:absolute;
+      right:14px;top:50%;
+      transform:translateY(-50%);
+      color:var(--muted);
+      font-size:16px;
+      pointer-events:none;
+    }
+    .reset-btn{
+      background:transparent;
+      border:1px solid var(--border);
+      border-radius:10px;
+      color:var(--muted);
+      padding:10px 18px;
+      font-family:'Cairo',sans-serif;
+      font-size:13px;
+      cursor:pointer;
+      transition:.2s;
+      align-self:flex-end;
+    }
+    .reset-btn:hover{border-color:var(--red);color:var(--red);}
+
+    /* ---- SORT BAR ---- */
+    .sort-bar{
+      padding:14px 40px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:10px;
+      border-bottom:1px solid var(--border);
+    }
+    .result-count{font-size:14px;color:var(--muted);}
+    .result-count span{color:var(--accent);font-weight:700;}
+    .sort-tabs{display:flex;gap:6px;}
+    .sort-tab{
+      background:transparent;
+      border:1px solid var(--border);
+      border-radius:8px;
+      color:var(--muted);
+      padding:6px 14px;
+      font-family:'Cairo',sans-serif;
+      font-size:13px;
+      cursor:pointer;
+      transition:.2s;
+    }
+    .sort-tab:hover{color:var(--text);}
+    .sort-tab.active{
+      background:var(--accent);
+      border-color:var(--accent);
+      color:#000;
+      font-weight:700;
+    }
+
+    /* ---- GRID ---- */
+    .cars-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+      gap:20px;
+      padding:28px 40px;
+    }
+
+    /* ---- CARD ---- */
+    .car-card{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:18px;
+      overflow:hidden;
+      transition:.25s;
+      position:relative;
+    }
+    .car-card:hover{
+      transform:translateY(-4px);
+      border-color:rgba(232,160,32,.25);
+      box-shadow:0 12px 40px rgba(0,0,0,.4);
+    }
+    .card-header{
+      padding:20px 20px 0;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+    }
+    .car-brand{
+      font-size:22px;
+      font-weight:900;
+      color:var(--text);
+      letter-spacing:-.3px;
+    }
+    .car-model{
+      color:var(--muted);
+      font-size:14px;
+      margin-top:2px;
+    }
+    .year-badge{
+      background:rgba(232,160,32,.12);
+      border:1px solid rgba(232,160,32,.25);
+      color:var(--accent2);
+      font-size:12px;
+      font-weight:700;
+      padding:4px 10px;
+      border-radius:8px;
+      white-space:nowrap;
+    }
+    .divider{
+      height:1px;
+      background:var(--border);
+      margin:16px 20px;
+    }
+    .card-body{
+      padding:0 20px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-bottom:16px;
+    }
+    .info-item{display:flex;flex-direction:column;gap:3px;}
+    .info-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+    .info-val{font-size:14px;color:var(--text);font-weight:600;}
+    .card-footer{
+      padding:14px 20px;
+      background:var(--surface2);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      border-top:1px solid var(--border);
+    }
+    .car-price{
+      font-size:22px;
+      font-weight:900;
+      color:var(--green);
+      letter-spacing:-.3px;
+    }
+    .price-label{font-size:11px;color:var(--muted);font-weight:600;}
+    .source-badge{
+      font-size:11px;
+      font-weight:700;
+      color:var(--muted);
+      background:var(--bg);
+      border:1px solid var(--border);
+      padding:4px 10px;
+      border-radius:6px;
+    }
+
+    /* ---- EMPTY ---- */
+    .empty{
+      grid-column:1/-1;
+      text-align:center;
+      padding:80px 20px;
+      color:var(--muted);
+    }
+    .empty-icon{font-size:52px;margin-bottom:16px;opacity:.3;}
+    .empty h3{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;}
+
+    /* ---- PRICE RANGE DISPLAY ---- */
+    .range-display{
+      display:flex;
+      justify-content:space-between;
+      font-size:11px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+    .range-val{color:var(--accent);font-weight:700;}
+
+    @media(max-width:600px){
+      .hero,.stats,.filters-wrap,.sort-bar,.cars-grid{padding-right:16px;padding-left:16px;}
+      .hero-title{font-size:26px;}
+      .cars-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-title">🚗 سوق السيارات</div>
+  <div class="hero-sub">تصفح وفلتر أفضل السيارات المتاحة</div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">إجمالي السيارات</div>
+    <div class="stat-val" id="totalCars">0</div>
+    <div class="stat-icon">🚗</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">متوسط السعر</div>
+    <div class="stat-val" id="avgPrice">-</div>
+    <div class="stat-icon">💰</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">أشهر ماركة</div>
+    <div class="stat-val" id="topBrand">-</div>
+    <div class="stat-icon">🏆</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">أقل سعر</div>
+    <div class="stat-val" id="minPrice">-</div>
+    <div class="stat-icon">📉</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">أعلى سعر</div>
+    <div class="stat-val" id="maxPrice">-</div>
+    <div class="stat-icon">📈</div>
+  </div>
+</div>
+
+<div class="filters-wrap">
+  <div class="filter-group search-wrap">
+    <label>بحث</label>
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="ابحث بالماركة أو الموديل..."/>
+      <span class="search-icon">🔍</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>الماركة</label>
+    <select id="brandFilter">
+      <option value="">كل الماركات</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>سنة من</label>
+    <select id="yearFrom">
+      <option value="">أي سنة</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>سنة إلى</label>
+    <select id="yearTo">
+      <option value="">أي سنة</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>الموقع</label>
+    <select id="locationFilter">
+      <option value="">كل المواقع</option>
+    </select>
+  </div>
+  <div class="filter-group" style="min-width:200px;">
+    <label>الحد الأقصى للسعر (EGP)</label>
+    <input type="range" id="priceRange" min="0" max="10000000" step="50000" value="10000000"/>
+    <div class="range-display">
+      <span>0</span>
+      <span class="range-val" id="priceRangeVal">الكل</span>
+    </div>
+  </div>
+  <button class="reset-btn" id="resetBtn">✕ إعادة تعيين</button>
+</div>
+
+<div class="sort-bar">
+  <div class="result-count">عرض <span id="showingCount">0</span> سيارة</div>
+  <div class="sort-tabs">
+    <button class="sort-tab active" data-sort="default">الافتراضي</button>
+    <button class="sort-tab" data-sort="price-asc">السعر ↑</button>
+    <button class="sort-tab" data-sort="price-desc">السعر ↓</button>
+    <button class="sort-tab" data-sort="year-desc">الأحدث</button>
+    <button class="sort-tab" data-sort="mileage-asc">الأقل كيلومتر</button>
+  </div>
+</div>
+
+<div class="cars-grid" id="carsGrid"></div>
+
+<script>
+// ============ SAMPLE DATA (replace with fetch("cars.json") if needed) ============
+const SAMPLE_CARS = [
+  {brand:"Toyota",model:"Camry",year:2022,mileage:18000,location:"القاهرة",source:"OLX",car_age:3,price:850000},
+  {brand:"Toyota",model:"Corolla",year:2020,mileage:45000,location:"الجيزة",source:"OLX",car_age:5,price:520000},
+  {brand:"Hyundai",model:"Elantra",year:2021,mileage:30000,location:"الإسكندرية",source:"Hatla2ee",car_age:4,price:480000},
+  {brand:"Kia",model:"Cerato",year:2023,mileage:8000,location:"القاهرة",source:"OLX",car_age:2,price:650000},
+  {brand:"Chevrolet",model:"Cruze",year:2019,mileage:70000,location:"المنصورة",source:"Hatla2ee",car_age:6,price:310000},
+  {brand:"BMW",model:"320i",year:2021,mileage:25000,location:"القاهرة",source:"OLX",car_age:4,price:1850000},
+  {brand:"Mercedes",model:"C200",year:2020,mileage:35000,location:"الجيزة",source:"Hatla2ee",car_age:5,price:2100000},
+  {brand:"Hyundai",model:"Tucson",year:2022,mileage:20000,location:"القاهرة",source:"OLX",car_age:3,price:950000},
+  {brand:"Kia",model:"Sportage",year:2023,mileage:5000,location:"الإسكندرية",source:"OLX",car_age:2,price:1100000},
+  {brand:"Toyota",model:"Yaris",year:2018,mileage:90000,location:"أسيوط",source:"Hatla2ee",car_age:7,price:280000},
+  {brand:"Volkswagen",model:"Polo",year:2022,mileage:15000,location:"القاهرة",source:"OLX",car_age:3,price:720000},
+  {brand:"Nissan",model:"Sentra",year:2021,mileage:28000,location:"الجيزة",source:"OLX",car_age:4,price:540000},
+  {brand:"Honda",model:"Civic",year:2020,mileage:42000,location:"القاهرة",source:"Hatla2ee",car_age:5,price:610000},
+  {brand:"Chevrolet",model:"Spark",year:2023,mileage:2000,location:"الإسكندرية",source:"OLX",car_age:2,price:370000},
+  {brand:"BMW",model:"520i",year:2019,mileage:55000,location:"القاهرة",source:"Hatla2ee",car_age:6,price:2450000},
+  {brand:"Renault",model:"Logan",year:2022,mileage:12000,location:"المنصورة",source:"OLX",car_age:3,price:420000},
+  {brand:"Toyota",model:"Land Cruiser",year:2021,mileage:40000,location:"القاهرة",source:"OLX",car_age:4,price:4200000},
+  {brand:"Kia",model:"Picanto",year:2023,mileage:3000,location:"الجيزة",source:"OLX",car_age:2,price:350000},
+  {brand:"Mercedes",model:"E200",year:2022,mileage:18000,location:"القاهرة",source:"Hatla2ee",car_age:3,price:3100000},
+  {brand:"Hyundai",model:"Accent",year:2019,mileage:65000,location:"أسيوط",source:"OLX",car_age:6,price:290000},
+];
+
+// ============ STATE ============
+let allCars = [];
+let currentSort = 'default';
+
+// ============ INIT ============
+function init(data){
+  allCars = data;
+  populateFilters();
+  setMaxPrice();
+  updateStats(data);
+  applyFilters();
+}
+
+// Try fetching cars.json, fallback to sample
+fetch("cars.json")
+  .then(r=>r.json())
+  .then(data=>init(data))
+  .catch(()=>init(SAMPLE_CARS));
+
+// ============ POPULATE FILTER DROPDOWNS ============
+function populateFilters(){
+  const brands = [...new Set(allCars.map(c=>c.brand).filter(Boolean))].sort();
+  const years = [...new Set(allCars.map(c=>c.year).filter(Boolean))].sort((a,b)=>a-b);
+  const locs = [...new Set(allCars.map(c=>c.location).filter(Boolean))].sort();
+
+  fillSelect('brandFilter', brands);
+  fillSelect('yearFrom', years);
+  fillSelect('yearTo', years);
+  fillSelect('locationFilter', locs);
+}
+
+function fillSelect(id, values){
+  const sel = document.getElementById(id);
+  values.forEach(v=>{
+    const o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    sel.appendChild(o);
+  });
+}
+
+function setMaxPrice(){
+  const prices = allCars.map(c=>c.price).filter(Boolean);
+  const max = Math.max(...prices);
+  const pr = document.getElementById('priceRange');
+  pr.max = max;
+  pr.value = max;
+  document.getElementById('priceRangeVal').textContent = 'الكل';
+}
+
+// ============ STATS ============
+function updateStats(data){
+  document.getElementById('totalCars').textContent = data.length;
+  const prices = data.map(c=>c.price).filter(Boolean);
+  if(prices.length){
+    const avg = Math.round(prices.reduce((a,b)=>a+b,0)/prices.length);
+    document.getElementById('avgPrice').textContent = 'EGP '+avg.toLocaleString();
+    document.getElementById('minPrice').textContent = 'EGP '+Math.min(...prices).toLocaleString();
+    document.getElementById('maxPrice').textContent = 'EGP '+Math.max(...prices).toLocaleString();
+  }
+  // top brand
+  const counts = {};
+  data.forEach(c=>{ const b=c.brand||'غير معروف'; counts[b]=(counts[b]||0)+1; });
+  let top='', mx=0;
+  for(const b in counts){ if(counts[b]>mx){mx=counts[b];top=b;} }
+  document.getElementById('topBrand').textContent = top || '-';
+}
+
+// ============ FILTER + SORT ============
+function applyFilters(){
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const brand = document.getElementById('brandFilter').value;
+  const yFrom = parseInt(document.getElementById('yearFrom').value)||0;
+  const yTo = parseInt(document.getElementById('yearTo').value)||9999;
+  const loc = document.getElementById('locationFilter').value;
+  const maxP = parseInt(document.getElementById('priceRange').value)||Infinity;
+
+  let result = allCars.filter(c=>{
+    if(search && !((c.brand||'').toLowerCase().includes(search) || (c.model||'').toLowerCase().includes(search))) return false;
+    if(brand && c.brand !== brand) return false;
+    if(c.year && c.year < yFrom) return false;
+    if(c.year && c.year > yTo) return false;
+    if(loc && c.location !== loc) return false;
+    if(c.price && c.price > maxP) return false;
+    return true;
+  });
+
+  // sort
+  if(currentSort==='price-asc') result.sort((a,b)=>(a.price||0)-(b.price||0));
+  else if(currentSort==='price-desc') result.sort((a,b)=>(b.price||0)-(a.price||0));
+  else if(currentSort==='year-desc') result.sort((a,b)=>(b.year||0)-(a.year||0));
+  else if(currentSort==='mileage-asc') result.sort((a,b)=>(a.mileage||0)-(b.mileage||0));
+
+  document.getElementById('showingCount').textContent = result.length;
+  renderCars(result);
+}
+
+// ============ RENDER ============
+function renderCars(data){
+  const grid = document.getElementById('carsGrid');
+  if(!data.length){
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><h3>لا توجد نتائج</h3><p>حاول تغيير معايير البحث</p></div>`;
+    return;
+  }
+  grid.innerHTML = data.map(car=>`
+    <div class="car-card">
+      <div class="card-header">
+        <div>
+          <div class="car-brand">${car.brand||'غير معروف'}</div>
+          <div class="car-model">${car.model||'N/A'}</div>
+        </div>
+        <div class="year-badge">${car.year||'N/A'}</div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-body">
+        <div class="info-item">
+          <span class="info-label">المسافة</span>
+          <span class="info-val">${car.mileage ? Number(car.mileage).toLocaleString()+' كم' : 'N/A'}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">الموقع</span>
+          <span class="info-val">${car.location||'N/A'}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">عمر السيارة</span>
+          <span class="info-val">${car.car_age||'N/A'} سنة</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">المصدر</span>
+          <span class="info-val">${car.source||'N/A'}</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="price-label">السعر</div>
+          <div class="car-price">EGP ${car.price ? Number(car.price).toLocaleString() : 'N/A'}</div>
+        </div>
+        <div class="source-badge">${car.source||'N/A'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============ EVENTS ============
+['searchInput','brandFilter','yearFrom','yearTo','locationFilter'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', applyFilters);
+});
+
+document.getElementById('priceRange').addEventListener('input', function(){
+  const v = parseInt(this.value);
+  const maxAll = parseInt(this.max);
+  document.getElementById('priceRangeVal').textContent = v >= maxAll ? 'الكل' : 'EGP '+v.toLocaleString();
+  applyFilters();
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  document.getElementById('searchInput').value='';
+  document.getElementById('brandFilter').value='';
+  document.getElementById('yearFrom').value='';
+  document.getElementById('yearTo').value='';
+  document.getElementById('locationFilter').value='';
+  const pr = document.getElementById('priceRange');
+  pr.value = pr.max;
+  document.getElementById('priceRangeVal').textContent='الكل';
+  currentSort='default';
+  document.querySelectorAll('.sort-tab').forEach(t=>t.classList.toggle('active', t.dataset.sort==='default'));
+  applyFilters();
+});
+
+document.querySelectorAll('.sort-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    currentSort = tab.dataset.sort;
+    document.querySelectorAll('.sort-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    applyFilters();
+  });
+});
+</script>
+</body>
+</html>
